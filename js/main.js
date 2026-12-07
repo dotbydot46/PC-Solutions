@@ -16,3 +16,12 @@ if($('destination')){
  const calc=()=>{const p=rates[Number($('destination').value)]?.[Number($('package').value)];$('shipping-total').textContent=Number.isInteger(p)?gbp.format(p/100):'Ask in store';};
  $('destination').addEventListener('change',calc);$('package').addEventListener('change',calc);calc();
 }
+/* Prefer the approved raster artwork when present; keep the SVG fallback until uploaded. */
+const brandImage=document.querySelector('img[data-full-logo]');
+if(brandImage){const fullLogo=new Image();fullLogo.onload=()=>{brandImage.src=fullLogo.src;};fullLogo.src=brandImage.dataset.fullLogo;}
+if($('package')){
+ const choices=[...document.querySelectorAll('[data-package]')];
+ const markSelection=()=>choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.package===$('package').value)));
+ choices.forEach(b=>b.addEventListener('click',()=>{$('package').value=b.dataset.package;$('package').dispatchEvent(new Event('change'));}));
+ $('package').addEventListener('change',markSelection);markSelection();
+}
