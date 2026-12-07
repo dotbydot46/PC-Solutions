@@ -88,3 +88,7 @@ input[aria-invalid=true]{border-color:#b5102d;outline-color:#b5102d}
 @media(max-width:860px){.hero-grid,.split,.dhl-split,.dhl-hero-grid{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:540px;width:100%;margin-inline:auto}.dhl-start{max-width:440px;width:100%;justify-self:start}.section{padding-block:48px}.compact{padding-top:0}}
 @media(max-width:480px){.wrap{width:calc(100% - 28px)}.nav .brand{flex-basis:220px}.nav{gap:8px}.hero-home h1{font-size:clamp(2.4rem,11vw,3.25rem)}.page-head h1,.dhl-hero h1{font-size:clamp(2.1rem,9vw,3rem)}.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.actions .button{width:100%}.service-grid,.grid,.steps{grid-template-columns:minmax(0,1fr)}.panel,.feature-card,.service{padding:18px}.package-panel{padding:14px}.visit-inner .button{width:100%}.quantity{gap:6px}.art-caption{position:static;max-width:none;box-shadow:none;margin-top:8px}.hero-art img{border-radius:12px}}
 @media (forced-colors:active){.location-dot,.service-icon{border:1px solid ButtonText}.button,.package-choice{border:1px solid ButtonText}}
+
+/* Original logo, optimised for the website header. */
+.brand img{aspect-ratio:400/149;width:100%;height:auto;max-height:100px;object-fit:contain;object-position:left center}
+@media(max-width:1080px){.brand img{max-height:86px}}

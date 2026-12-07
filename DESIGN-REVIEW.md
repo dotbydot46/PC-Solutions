@@ -14,7 +14,7 @@ Based on Metics Media's $10K Checklist supplied by the project owner. Scores are
  
 ## Launch gates
 - Confirm general opening hours, telephone, current shop rates and final business details.
-- Upload owner-approved raster logo and check header fit; vector version remains.
+- Original generated logo uploaded and wired into all seven headers. Check header fit in live browsers before launch.
 - Confirm privacy notice and service scope; regulated product advertising excluded.
 - Test all pages and external links in actual mobile/desktop browsers; run Lighthouse and accessibility checks. 
 - Retain noindex until the owner approves launch, then configure canonical URLs, sitemap and search indexing.

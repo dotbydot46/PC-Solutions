@@ -1,6 +1,6 @@
 # PC Solutions Lewisham
 
-Static multi-page website. Open index.html or use a local static server. No dependencies or build command. The existing SVG is a temporary fallback. The actual generated artwork is not yet in GitHub; the SVG remains in use. Once uploaded, update the header source and dimensions on every page. No missing-image fetch is made. No shop photographs by request.
+Static multi-page website. Open index.html or use a local static server. No dependencies or build command. The original generated logo is included as an optimised 400 × 149 WebP in assets/logo/pc-solutions-logo.webp and used consistently on all seven pages. The SVG brand mark remains the favicon. No shop photographs by request.
 
 ## Business scope / owner review
 - Printing, scanning, A4 laminating, internet access, administrative application assistance, DHL parcel services, packaging supplies.
