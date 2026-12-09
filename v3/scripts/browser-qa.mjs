@@ -37,7 +37,10 @@ try{
      await page.locator('header img').evaluate(img=>img.decode());
      const img=await page.locator('header img').evaluate(i=>({width:i.naturalWidth,src:i.getAttribute('src')}));
      assert.equal(img.width,400);assert.ok(img.src.includes('logo-v3.webp'));
-     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' '+width+' '+route+' horizontal overflow');
+     const layout=await page.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.right>window.innerWidth+1||r.left< -1)&&!el.closest('.table-scroll')}).slice(0,12).map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)}))}));
+     assert.ok(layout.scroll<=layout.width+1,name+' '+width+' '+route+' horizontal overflow '+JSON.stringify(layout));
+     assert.ok(await page.locator('.top-contact a').filter({hasText:'07438 451107'}).isVisible(),'WhatsApp number visible');
+     assert.ok(await page.locator('.top-contact a').filter({hasText:'020 3302 3547'}).isVisible(),'telephone number visible');
      assert.ok(await page.locator('a[href="tel:+442033023547"]').count());
      assert.ok(await page.locator('a[href="https://wa.me/447438451107"]').count());
      cases++;

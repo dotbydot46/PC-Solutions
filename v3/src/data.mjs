@@ -15,7 +15,7 @@ function makeEnquiry(choice,message){return 'Hello P C Solutions,\n\nI would lik
 function adjustQuantity(n,step){const safe=Number.isInteger(n)&&n>=1&&n<=10000?n:1;return Math.max(1,Math.min(10000,safe+step));}
 export {whatsappHref,makeEnquiry,adjustQuantity};
 
-export const collectionOptions=['As soon as possible during opening hours','Later today, if available','Next opening day','Arrange another time'];
+export const collectionOptions=['As soon as possible','Later today (if available)','Next opening day','Arrange another time'];
 export function printOrderEstimate(service,pages,copies){
  if(!Number.isInteger(service)||service<0||service>3||!Number.isInteger(pages)||!Number.isInteger(copies)||pages<1||copies<1||pages>10000||copies>10000||pages*copies>10000)return null;
  return printCost(service,pages*copies);
