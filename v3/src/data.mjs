@@ -6,3 +6,11 @@ function printCost(index,quantity){return Number.isInteger(index)&&index>=0&&ind
 function shipCost(zone,box){return Number.isInteger(zone)&&Number.isInteger(box)&&zone>=0&&zone<rates.length&&box>=0&&box<rates[zone].length?rates[zone][box]:null;}
 export {printCost,shipCost};
 export const money=n=>n===null?'—':new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n/100);
+
+export const phoneDisplay='020 3302 3547';
+export const phoneHref='tel:+442033023547';
+export const whatsappDisplay='07438 451107';
+function whatsappHref(message=''){return 'https://wa.me/447438451107'+(message?'?text='+encodeURIComponent(message):'');}
+function makeEnquiry(choice,message){return 'Hello P C Solutions,\n\nI would like to enquire about '+choice+'.\n'+message.trim()+'\n\nThank you.';}
+function adjustQuantity(n,step){const safe=Number.isInteger(n)&&n>=1&&n<=10000?n:1;return Math.max(1,Math.min(10000,safe+step));}
+export {whatsappHref,makeEnquiry,adjustQuantity};
