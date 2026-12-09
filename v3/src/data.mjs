@@ -14,3 +14,29 @@ function whatsappHref(message=''){return 'https://wa.me/447438451107'+(message?'
 function makeEnquiry(choice,message){return 'Hello P C Solutions,\n\nI would like to enquire about '+choice+'.\n'+message.trim()+'\n\nThank you.';}
 function adjustQuantity(n,step){const safe=Number.isInteger(n)&&n>=1&&n<=10000?n:1;return Math.max(1,Math.min(10000,safe+step));}
 export {whatsappHref,makeEnquiry,adjustQuantity};
+
+export const collectionOptions=['As soon as possible during opening hours','Later today, if available','Next opening day','Arrange another time'];
+export function printOrderEstimate(service,pages,copies){
+ if(!Number.isInteger(service)||service<0||service>3||!Number.isInteger(pages)||!Number.isInteger(copies)||pages<1||copies<1||pages>10000||copies>10000||pages*copies>10000)return null;
+ return printCost(service,pages*copies);
+}
+export function printOrderMessage(order){
+ const total=printOrderEstimate(order.service,order.pages,order.copies);
+ if(total===null||!collectionOptions.includes(order.collection)||!/^PCS-[A-Z0-9]{12}$/.test(order.reference))throw new Error('Invalid print request');
+ return [
+ 'Hello P C Solutions,',
+ '',
+ 'PRINT & COLLECT REQUEST — '+order.reference,
+ 'Printing: '+priceRows[order.service][0],
+ 'Pages per copy: '+order.pages,
+ 'Copies: '+order.copies,
+ 'Total printed pages: '+order.pages*order.copies,
+ 'Estimated price: '+money(total),
+ 'Preferred collection: '+order.collection,
+ 'Preferred payment: '+(order.payment==='advance'?'Secure payment link if available':'Pay at collection, subject to agreement'),
+ ...(order.notes.trim()?['Printing instructions: '+order.notes.trim()]:[]),
+ '',
+ 'I will attach my document(s) separately. Please confirm receipt, the final price, payment arrangements and collection time before printing.',
+ 'Thank you.'
+ ].join('\n');
+}

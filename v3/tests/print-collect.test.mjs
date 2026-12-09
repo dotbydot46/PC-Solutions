@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {printOrderEstimate,printOrderMessage,collectionOptions,whatsappHref} from '../src/data.mjs';
+test('print order price uses pages times copies and the existing rates',()=>{for(const [i,rate] of [[0,100],[1,200],[2,200],[3,300]])assert.equal(printOrderEstimate(i,5,2),rate*10);});
+test('invalid services, quantities and excessive total rejected',()=>{for(const [i,p,c] of [[4,1,1],[-1,1,1],[0,0,1],[0,1,0],[0,1.5,1],[0,1,2.5],[0,5001,2],[0,NaN,1],[0,1,Infinity]])assert.equal(printOrderEstimate(i,p,c),null);assert.equal(printOrderEstimate(0,100,100),1000000);});
+test('request preserves reference, amount, attachment instructions and special characters',()=>{const order={service:1,pages:5,copies:2,collection:collectionOptions[0],payment:'advance',notes:'A & B £20',reference:'PCS-123456ABCDEF'};const body=printOrderMessage(order);assert.ok(body.includes(order.reference));assert.ok(body.includes('Estimated price: £20.00'));assert.ok(body.includes('A & B £20'));assert.ok(body.includes('attach my document(s) separately'));assert.equal(new URL(whatsappHref(body)).searchParams.get('text'),body);assert.throws(()=>printOrderMessage({...order,copies:0}));assert.throws(()=>printOrderMessage({...order,reference:'bad'}));});
