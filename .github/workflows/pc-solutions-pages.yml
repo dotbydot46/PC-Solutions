@@ -30,6 +30,12 @@ jobs:
       - name: Verify pre-rendered pages
         run: |
           node --input-type=module -e "import {readFileSync} from 'node:fs'; for (const page of ['index','printing','shipping','digital','packaging','contact','privacy']) { const s=readFileSync('dist/'+page+'.html','utf8'); if (!s.includes('<h1') || !s.includes('id=\"main\"')) throw new Error('Missing rendered content: '+page); } console.log('Seven rendered pages verified');"
+      - name: Install browser QA tools
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test responsive pages and customer interactions
+        run: node scripts/browser-qa.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: v3/dist

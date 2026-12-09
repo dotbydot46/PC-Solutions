@@ -10,3 +10,12 @@
 @media(max-width:1100px){.top-inner{flex-wrap:wrap}.top-contact{gap:14px}}
 @media(max-width:760px){.top-inner{justify-content:space-between;align-items:center;font-size:.73rem;gap:6px}.top-inner>span:first-child{display:none}.top-contact{gap:9px}.top-contact a:first-child{display:none}.top-contact a{min-height:30px}.mobile-contact-bar{position:fixed;bottom:0;left:0;right:0;z-index:8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-top:1px solid #cbd7e0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:6px;box-shadow:0 -4px 20px #081e3810}.mobile-contact-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;gap:2px;text-decoration:none;font-weight:650;color:var(--navy);font-size:.76rem;border-radius:4px}.mobile-contact-bar a:nth-child(2){color:white;background:#087642}.site{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}.footer-grid a{min-height:44px;display:flex;align-items:center}.contact-actions .button{flex:1 1 130px}.contact-directory>a{gap:10px}.dialog-head h2{overflow-wrap:anywhere}}
 @media(max-width:360px){.top-inner{font-size:.68rem}.top-contact{gap:4px}.top-contact svg{width:13px}.contact-directory>a{grid-template-columns:24px minmax(0,1fr) 16px;gap:8px}.contact-directory>a>span>span{font-size:.86rem}}
+
+/* Final header refinement and mobile viewport safeguards. */
+.brand img{aspect-ratio:400/156;object-fit:contain}
+.brand{flex-basis:250px}
+.top-inner{flex-wrap:wrap}
+@media(max-width:1100px){.brand{flex-basis:220px}.navigation.open{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto}}
+@media(max-width:760px){.brand{flex-basis:185px}.header-actions{flex-shrink:0}.top-inner{justify-content:space-between}.top-contact a{min-height:32px}}
+@media(max-width:390px){.brand{flex-basis:166px}}
+@media(max-height:400px) and (max-width:760px){.mobile-contact-bar{position:static}.site{padding-bottom:0}}

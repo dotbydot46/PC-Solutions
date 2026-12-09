@@ -1,0 +1,69 @@
+import { chromium, firefox, webkit } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('dist');
+const prefix='/PC-Solutions/';
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{
+ try{
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  if(!pathname.startsWith(prefix)){res.writeHead(404).end();return;}
+  const relative=decodeURIComponent(pathname.slice(prefix.length))||'index.html';
+  const path=resolve(root,relative);
+  if(!path.startsWith(root+sep)){res.writeHead(403).end();return;}
+  const data=await readFile(path);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(data);
+ }catch{res.writeHead(404).end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port+prefix;
+const routes=['index','printing','shipping','digital','packaging','contact','privacy'];
+const engines={chromium,firefox,webkit};
+const selected=process.env.QA_ENGINE?[process.env.QA_ENGINE]:Object.keys(engines);
+let cases=0;
+try{
+ for(const name of selected){
+  const browser=await engines[name].launch({headless:true});
+  try{
+   for(const width of [320,375,390,768,1024,1440,1920]){
+    const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(String(e)));
+    for(const route of routes){
+     const response=await page.goto(origin+route+'.html',{waitUntil:'networkidle'});
+     assert.equal(response.status(),200,name+' '+width+' '+route);
+     assert.equal(await page.locator('main h1').count(),1);
+     await page.locator('header img').evaluate(img=>img.decode());
+     const img=await page.locator('header img').evaluate(i=>({width:i.naturalWidth,src:i.getAttribute('src')}));
+     assert.equal(img.width,400);assert.ok(img.src.includes('logo-v3.webp'));
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' '+width+' '+route+' horizontal overflow');
+     assert.ok(await page.locator('a[href="tel:+442033023547"]').count());
+     assert.ok(await page.locator('a[href="https://wa.me/447438451107"]').count());
+     cases++;
+    }
+    await page.goto(origin+'index.html',{waitUntil:'networkidle'});
+    const menu=page.getByRole('button',{name:'Open menu'});
+    if(width<=1100){await menu.click();assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'false');}
+    await page.locator('header .ask').click();assert.ok(await page.getByRole('dialog').isVisible());
+    await page.locator('#ask-service').selectOption('DHL & parcel shipping');await page.locator('#ask-message').fill('Test & £10');
+    await page.getByRole('button',{name:'Review enquiry'}).click();
+    const draft=await page.getByRole('link',{name:'Continue in WhatsApp'}).getAttribute('href');
+    assert.ok(new URL(draft).searchParams.get('text').includes('Test & £10'));
+    await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').isVisible(),false);
+    await page.goto(origin+'printing.html',{waitUntil:'networkidle'});
+    await page.locator('#print-service').selectOption('1');await page.locator('#quantity').fill('5');
+    assert.equal(await page.locator('output').textContent(),'£10.00');
+    await page.getByRole('button',{name:'Increase pages'}).click();assert.equal(await page.locator('output').textContent(),'£12.00');
+    await page.locator('#quantity').fill('0');assert.equal(await page.locator('#quantity').getAttribute('aria-invalid'),'true');
+    await page.goto(origin+'shipping.html',{waitUntil:'networkidle'});
+    await page.locator('#destination').selectOption('4');await page.locator('#box').selectOption('6');
+    assert.equal(await page.locator('output').textContent(),'£190.95');
+    await page.getByRole('button',{name:'Box 2',exact:true}).click();assert.equal(await page.locator('output').textContent(),'£48.95');
+    assert.deepEqual(errors,[],name+' '+width+' runtime errors');
+    await page.close();
+   }
+  }finally{await browser.close();}
+ }
+ console.log('Browser QA passed: '+cases+' page/viewport/engine combinations plus interactive tests.');
+}finally{await new Promise(resolve=>server.close(resolve));}
