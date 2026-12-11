@@ -33,7 +33,7 @@ export function printOrderMessage(order){
  'Total printed pages: '+order.pages*order.copies,
  'Estimated price: '+money(total),
  'Preferred collection: '+order.collection,
- 'Preferred payment: '+(order.payment==='advance'?'Secure payment link if available':'Pay at collection, subject to agreement'),
+ 'Preferred payment: '+(order.payment==='advance'?'Bank transfer after staff confirmation':'Pay at collection, subject to agreement'),
  ...(order.notes.trim()?['Printing instructions: '+order.notes.trim()]:[]),
  '',
  'I will attach my document(s) separately. Please confirm receipt, the final price, payment arrangements and collection time before printing.',

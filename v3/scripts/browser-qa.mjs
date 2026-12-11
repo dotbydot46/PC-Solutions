@@ -43,6 +43,8 @@ try{
      assert.ok(await page.locator('.top-contact a').filter({hasText:'020 3302 3547'}).isVisible(),'telephone number visible');
      assert.ok(await page.locator('a[href="tel:+442033023547"]').count());
      assert.ok(await page.locator('a[href="https://wa.me/447438451107"]').count());
+     const links=await page.evaluate(()=>Array.from(document.querySelectorAll('a[href]'),a=>a.getAttribute('href')).filter(h=>h&&(/^(\.\/)?[a-z]+\.html(#.*)?$/.test(h)||h.startsWith('#'))));
+     for(const href of new Set(links)){const resolved=new URL(href,origin+route+'.html');if(resolved.pathname===new URL(origin+route+'.html').pathname&&resolved.hash){assert.ok(await page.locator('[id="'+resolved.hash.slice(1)+'"]').count(),route+' missing anchor '+href);}else if(resolved.pathname!==new URL(origin+route+'.html').pathname){assert.equal((await page.request.get(resolved.href.split('#')[0])).status(),200,route+' broken local link '+href);}}
      cases++;
     }
     await page.goto(origin+'index.html',{waitUntil:'networkidle'});
@@ -71,10 +73,20 @@ try{
     assert.ok(msg.includes('Estimated price: £20.00'));assert.ok(msg.includes('Test & £20'));assert.ok(/PCS-[A-Z0-9]{12}/.test(msg));
     const emailDraft=await page.getByRole('link',{name:'Send via email'}).getAttribute('href');
     assert.ok(emailDraft.startsWith('mailto:pcsolutionsuk1@yahoo.com?'));assert.ok(decodeURIComponent(emailDraft).includes('Estimated price: £20.00'));
+    const bank=page.getByTestId('bank-card');
+    assert.equal(await bank.getAttribute('data-mode'),'demo');
+    assert.ok((await bank.textContent()).includes('DEMO · NOT PAYABLE'));
+    assert.ok((await bank.textContent()).includes('XX-XX-XX'));
+    assert.ok((await bank.textContent()).includes('XXXXXXXX'));
+    assert.equal(await bank.getByRole('button',{name:'Copy account number'}).count(),0);
+    const bankRef=await page.getByTestId('bank-reference').textContent();
+    assert.ok(/^PCS-[A-Z0-9]{12}$/.test(bankRef));assert.ok(msg.includes(bankRef));
+    assert.ok(new URL(await bank.getByRole('link',{name:'Ask about payment on WhatsApp'}).getAttribute('href')).searchParams.get('text').includes(bankRef));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' '+width+' reviewed payment layout overflow');
     await page.getByRole('button',{name:'Edit request'}).click();assert.equal(await page.locator('#collect-copies').inputValue(),'2');
     await page.getByRole('button',{name:'Review print request'}).click();
     assert.equal(await page.getByRole('link',{name:'Send via WhatsApp'}).getAttribute('href'),printDraft);
-    await page.getByRole('button',{name:'New request'}).click();assert.equal(await page.locator('#collect-pages').inputValue(),'1');
+    await page.getByRole('button',{name:'New request'}).click();assert.equal(await page.locator('#collect-pages').inputValue(),'1');assert.equal(await page.getByTestId('bank-reference').textContent(),'Your PCS request reference');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' '+width+' print request overflow');
     await page.goto(origin+'shipping.html',{waitUntil:'networkidle'});
     await page.locator('#destination').selectOption('4');await page.locator('#box').selectOption('6');

@@ -29,3 +29,6 @@ White-led editorial typography, navy/blue/gold accents, original service icons a
 
 ## Print & Collect (Phase 1)
 The printing page includes a separate request builder with paper/colour, pages, copies, collection and payment preferences, a locally generated request reference, review, WhatsApp/email handoff and manual attachment instructions. It is not a booking, checkout, database or confirmed order. Staff must confirm all terms and payment arrangements. No minimum order or payment provider is assumed. See PRINT-COLLECT-STAFF.md for launch steps and message templates.
+
+## Bank transfer (V3.4)
+Owner-selected bank-transfer approach, currently demo only. Receiving details are isolated in src/bank-payment.mjs; placeholders cannot be copied as bank details and no QR code/payment destination is generated. A verified reference is copied only if generated locally. Real account details require owner verification and publication approval; staff confirm final amount and verify cleared funds manually. Browser tests cover the demo, order reference, reset, and internal links. All seven pages and existing browser quality gates retained.
