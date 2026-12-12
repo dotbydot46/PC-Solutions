@@ -48,6 +48,7 @@ try{
      if(route==='index'){
       const retail=page.locator('.retail-notice');
       assert.equal(await retail.count(),1);
+      assert.ok(await retail.getByRole('heading',{name:'Vapes — in-store only'}).isVisible());
       assert.ok((await retail.textContent()).includes('18 and over'));
       assert.equal(await retail.locator('a,button,img').count(),0);
       assert.ok((await page.locator('a.home-print-link').getAttribute('href')).includes('#print-collect'));
