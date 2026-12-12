@@ -56,6 +56,6 @@ export function PrintCollect(){
  <button type="submit" className="button dark full" disabled={total===null}>Review print request →</button>
  <p className="note">For sensitive documents, contact us first or print in person. <a href="./privacy.html">Website privacy</a>.</p>
  </form>}
- <div className="collect-help">Need help with your files? <a href={phoneHref}>Call the shop</a>.</div>
+ <div className="collect-help">Need help with your files? <a href={phoneHref}>Call the shop</a>. <a href="#faq">Printing questions</a>.</div>
  </div></section><BankTransfer reference={order?.reference||requestRef}/></>
 }

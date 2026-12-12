@@ -32,3 +32,6 @@ The printing page includes a separate request builder with paper/colour, pages, 
 
 ## Bank transfer (V3.4)
 Owner-selected bank-transfer approach, currently demo only. Receiving details are isolated in src/bank-payment.mjs; placeholders cannot be copied as bank details and no QR code/payment destination is generated. A verified reference is copied only if generated locally. Real account details require owner verification and publication approval; staff confirm final amount and verify cleared funds manually. Browser tests cover the demo, order reference, reset, and internal links. All seven pages and existing browser quality gates retained.
+
+## V3.5 — service usability
+Factual, non-promotional in-store retail notice on the home page only, with 18+ age restriction. No products, brands, prices, pictures, ordering or sales links. Owner must confirm continuing compliance and review before changes to UK advertising restrictions take effect. Added native keyboard-operable FAQs to printing, shipping, digital services, packaging and contact; no unverified appointment or turnaround claims. Google Maps directions and location links use the confirmed address, without an embedded third-party tracker or an unverified business-profile link. Existing payment demo and noindex retained. Browser QA now checks the FAQ keyboard interaction and neutral retail notice.

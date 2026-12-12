@@ -45,6 +45,24 @@ try{
      assert.ok(await page.locator('a[href="https://wa.me/447438451107"]').count());
      const links=await page.evaluate(()=>Array.from(document.querySelectorAll('a[href]'),a=>a.getAttribute('href')).filter(h=>h&&(/^(\.\/)?[a-z]+\.html(#.*)?$/.test(h)||h.startsWith('#'))));
      for(const href of new Set(links)){const resolved=new URL(href,origin+route+'.html');if(resolved.pathname===new URL(origin+route+'.html').pathname&&resolved.hash){assert.ok(await page.locator('[id="'+resolved.hash.slice(1)+'"]').count(),route+' missing anchor '+href);}else if(resolved.pathname!==new URL(origin+route+'.html').pathname){assert.equal((await page.request.get(resolved.href.split('#')[0])).status(),200,route+' broken local link '+href);}}
+     if(route==='index'){
+      const retail=page.locator('.retail-notice');
+      assert.equal(await retail.count(),1);
+      assert.ok((await retail.textContent()).includes('18 and over'));
+      assert.equal(await retail.locator('a,button,img').count(),0);
+      assert.ok((await page.locator('a.home-print-link').getAttribute('href')).includes('#print-collect'));
+     }else if(route!=='privacy'){
+      const faq=page.locator('#faq');
+      assert.equal(await faq.count(),1);
+      assert.ok(await faq.locator('details').count()>=2);
+      const first=faq.locator('summary').first();
+      await first.focus();await page.keyboard.press('Enter');
+      assert.equal(await faq.locator('details').first().getAttribute('open'),'');
+      assert.ok(await faq.locator('.faq-answer').first().isVisible());
+      await first.focus();await page.keyboard.press('Enter');
+      assert.equal(await faq.locator('details').first().getAttribute('open'),null);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' '+width+' '+route+' FAQ overflow');
+     }
      cases++;
     }
     await page.goto(origin+'index.html',{waitUntil:'networkidle'});
