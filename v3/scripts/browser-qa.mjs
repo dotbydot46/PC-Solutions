@@ -34,6 +34,11 @@ try{
      const response=await page.goto(origin+route+'.html',{waitUntil:'networkidle'});
      assert.equal(response.status(),200,name+' '+width+' '+route);
      assert.equal(await page.locator('main h1').count(),1);
+     assert.equal(await page.locator('html').getAttribute('lang'),'en-GB');
+     assert.ok((await page.title()).includes('P C Solutions'));
+     assert.ok((await page.locator('meta[name="description"]').getAttribute('content')).length>20);
+     assert.equal(await page.locator('link[rel="canonical"]').count(),1);
+     assert.ok(await page.locator('footer').getByRole('link',{name:'Printing',exact:true}).isVisible());
      await page.locator('header img').evaluate(img=>img.decode());
      const img=await page.locator('header img').evaluate(i=>({width:i.naturalWidth,src:i.getAttribute('src')}));
      assert.equal(img.width,400);assert.ok(img.src.includes('logo-v3.webp'));
@@ -68,7 +73,7 @@ try{
     }
     await page.goto(origin+'index.html',{waitUntil:'networkidle'});
     const menu=page.getByRole('button',{name:'Open menu'});
-    if(width<=1100){await menu.click();assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'false');}
+    if(width<=1100){await menu.click();assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'false');await menu.click();await page.locator('main h1').dispatchEvent('pointerdown',{bubbles:true});assert.equal(await page.locator('.menu').getAttribute('aria-expanded'),'false');}
     await page.locator('header .ask').click();assert.ok(await page.getByRole('dialog').isVisible());
     await page.locator('#ask-service').selectOption('DHL & parcel shipping');await page.locator('#ask-message').fill('Test & £10');
     await page.getByRole('button',{name:'Review enquiry'}).click();
@@ -76,6 +81,7 @@ try{
     assert.ok(new URL(draft).searchParams.get('text').includes('Test & £10'));
     await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').isVisible(),false);
     await page.goto(origin+'printing.html',{waitUntil:'networkidle'});
+    assert.equal(await page.getByRole('navigation',{name:'Printing page sections'}).locator('a').count(),4);
     await page.locator('#print-service').selectOption('1');await page.locator('#quantity').fill('5');
     assert.equal(await page.locator('output').textContent(),'£10.00');
     await page.getByRole('button',{name:'Increase pages'}).click();assert.equal(await page.locator('output').textContent(),'£12.00');
@@ -89,6 +95,8 @@ try{
     await page.getByRole('button',{name:'Review print request'}).click();
     const printDraft=await page.getByRole('link',{name:'Send via WhatsApp'}).getAttribute('href');
     const msg=new URL(printDraft).searchParams.get('text');
+    assert.equal(await page.getByRole('link',{name:'Send via WhatsApp'}).getAttribute('target'),'_blank');
+    assert.ok(await page.getByRole('button',{name:'Copy reference',exact:true}).isVisible());
     assert.ok(msg.includes('Estimated price: £20.00'));assert.ok(msg.includes('Test & £20'));assert.ok(/PCS-[A-Z0-9]{12}/.test(msg));
     const emailDraft=await page.getByRole('link',{name:'Send via email'}).getAttribute('href');
     assert.ok(emailDraft.startsWith('mailto:pcsolutionsuk1@yahoo.com?'));assert.ok(decodeURIComponent(emailDraft).includes('Estimated price: £20.00'));

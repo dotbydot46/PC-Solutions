@@ -37,6 +37,8 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Test responsive pages and customer interactions
         run: node scripts/browser-qa.mjs
+      - name: Record deployed commit
+        run: node -e "require('node:fs').writeFileSync('dist/release.json',JSON.stringify({commit:process.env.GITHUB_SHA}))"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: v3/dist
@@ -51,3 +53,35 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+  verify-live:
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployed release and all public pages
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const root='https://dotbydot46.github.io/PC-Solutions/';
+          const sha=process.env.GITHUB_SHA;
+          let matched=false;
+          for(let attempt=0;attempt<12;attempt++){
+            try{
+              const res=await fetch(root+'release.json?commit='+sha+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+              if(res.ok&&(await res.json()).commit===sha){matched=true;break;}
+            }catch(e){console.log('Release verification retry:',e.message);}
+            if(attempt<11)await new Promise(r=>setTimeout(r,10000));
+          }
+          assert.ok(matched,'Published release marker did not match the deployment commit');
+          for(const route of ['','printing.html','shipping.html','digital.html','packaging.html','contact.html','privacy.html']){
+            const res=await fetch(root+route+'?commit='+sha,{signal:AbortSignal.timeout(15000)});
+            assert.ok(res.ok,'Failed to load '+route);
+            const html=await res.text();
+            assert.ok(html.includes('Website preview')&&html.includes('07438 451107')&&html.includes('020 3302 3547'),'Unexpected public page: '+route);
+            if(route==='printing.html')assert.ok(html.includes('DEMO · NOT PAYABLE'),'Demo payment protection missing');
+          }
+          console.log('Verified deployed commit and seven public pages.');
+          JS
